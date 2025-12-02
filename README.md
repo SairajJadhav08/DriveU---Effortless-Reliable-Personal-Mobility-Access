@@ -1,34 +1,52 @@
-# 🚗 DriveU - On-Demand Driver Booking Platform
+<div align="center">
 
-<img width="1024" height="1024" alt="Logo" src="https://github.com/user-attachments/assets/49df96bd-b2a6-4cc1-b00a-e794a1eecd16" />
+<table>
+<tr>
+<td width="150" align="center">
+  <img src="Logo.png" alt="DriveU Logo" width="120" height="120" style="border-radius: 50%; background: white; padding: 10px;">
+</td>
+<td width="600" align="left" valign="middle">
+  <h1 style="margin: 0; font-size: 2.5em; color: #1E3A8A;">🚗 DriveU</h1>
+  <p style="margin: 5px 0 0 0; font-size: 1.1em; color: #6B7280;">Effortless Reliable Personal Mobility Access</p>
+</td>
+</tr>
+</table>
 
-**Your Car. Our Verified Drivers.**
+<br>
 
-DriveU is a comprehensive, production-ready platform that connects car owners with RTO-verified professional drivers for on-demand driving services. Think of it as "Uber for hiring drivers to drive YOUR car" rather than booking a cab.
+<div>
+  <img src="https://img.shields.io/badge/License-Proprietary-blue" alt="License">
+  <img src="https://img.shields.io/badge/Status-Active-brightgreen" alt="Status">
+  <img src="https://img.shields.io/badge/Version-1.0.0-orange" alt="Version">
+  <img src="https://img.shields.io/badge/Platform-Web-blue" alt="Platform">
+  <img src="https://img.shields.io/badge/Framework-React--FastAPI-blueviolet" alt="Framework">
+  <img src="https://img.shields.io/badge/Database-MongoDB-green" alt="Database">
+</div>
 
----
+<br>
 
-## 📋 Table of Contents
+<p style="font-size: 1.2em; color: #2C2C2C;">
+  <strong>Revolutionizing Personal Mobility Through Intelligent Driver Matching</strong> 🚀
+</p>
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Installation & Setup](#installation--setup)
-- [Usage Guide](#usage-guide)
-- [API Documentation](#api-documentation)
-- [Features in Detail](#features-in-detail)
-- [Security](#security)
-- [Deployment](#deployment)
-- [Contributing](#contributing)
-- [License](#license)
-- [Support](#support)
+<hr>
+
+<div>
+  <a href="#-overview">📖 Documentation</a> •
+  <a href="#-key-features">✨ Features</a> •
+  <a href="#-system-architecture">🏗️ Architecture</a> •
+  <a href="#-technology-stack">🛠️ Tech Stack</a> •
+  <a href="#-workflows">🔄 Workflows</a> •
+  <a href="#-installation--setup">🚀 Getting Started</a>
+</div>
+
+</div>
 
 ---
 
 ## 🎯 Overview
 
-DriveU is a full-stack web application designed to revolutionize the way car owners hire professional drivers. The platform offers flexible hourly booking plans (2-24 hours), real-time location tracking, OTP-based verification, and a seamless user experience for both car owners and drivers.
+**DriveU** is a comprehensive, production-ready platform that connects car owners with RTO-verified professional drivers for on-demand driving services. Think of it as **"Uber for hiring drivers to drive YOUR car"** rather than booking a cab.
 
 ### Core Value Proposition
 
@@ -111,6 +129,224 @@ DriveU is a full-stack web application designed to revolutionize the way car own
 
 ---
 
+## 🔄 Workflows
+
+### Booking Flow (Car Owner)
+
+```mermaid
+sequenceDiagram
+    participant Owner
+    participant Frontend
+    participant Backend
+    participant Database
+    participant Driver
+
+    Owner->>Frontend: Search Destination
+    Frontend->>Backend: Location Search API
+    Backend->>Backend: Geocode Location
+    Backend-->>Frontend: Location Results
+    
+    Owner->>Frontend: Select Hourly Plan
+    Frontend->>Frontend: Calculate Fare
+    
+    Owner->>Frontend: View Available Drivers
+    Frontend->>Backend: Get Nearby Drivers API
+    Backend->>Database: Query Drivers (< 5km)
+    Database-->>Backend: Driver List
+    Backend-->>Frontend: Available Drivers
+    
+    Owner->>Frontend: Select Driver & Confirm
+    Frontend->>Backend: Create Booking API
+    Backend->>Backend: Generate OTP
+    Backend->>Database: Save Booking
+    Database-->>Backend: Booking Created
+    Backend-->>Frontend: Booking Confirmation + OTP
+    
+    Frontend->>Driver: Notification (Real-time)
+    Driver->>Backend: Accept Booking
+    Backend->>Database: Update Booking Status
+    Backend-->>Frontend: Booking Accepted
+    
+    Driver->>Backend: Verify OTP at Pickup
+    Backend->>Backend: Validate OTP
+    Backend->>Database: Update Trip Status
+    Backend-->>Driver: Trip Started
+    
+    Driver->>Backend: Complete Trip
+    Backend->>Database: Finalize Booking
+    Backend-->>Owner: Trip Completed
+    Backend-->>Driver: Earnings Updated
+```
+
+### Driver Matching & Request Flow
+
+```mermaid
+flowchart TD
+    A[Owner Creates Booking] --> B[Backend Calculates Location]
+    B --> C[Find Drivers Within 5km Radius]
+    C --> D{Drivers Available?}
+    
+    D -->|Yes| E[Filter by Availability Status]
+    D -->|No| F[Return No Drivers Message]
+    
+    E --> G[Sort by Distance & Rating]
+    G --> H[Display Drivers on Map]
+    
+    H --> I[Owner Selects Driver]
+    I --> J[Generate OTP]
+    J --> K[Create Booking Record]
+    K --> L[Send Notification to Driver]
+    
+    L --> M{Driver Accepts?}
+    M -->|Yes| N[Update Booking Status]
+    M -->|No| O[Notify Owner - Find Alternative]
+    
+    N --> P[Driver Navigates to Pickup]
+    P --> Q[Driver Enters OTP]
+    Q --> R{OTP Valid?}
+    
+    R -->|Yes| S[Start Trip]
+    R -->|No| T[Show Error - Retry]
+    
+    S --> U[Driver Completes Trip]
+    U --> V[Update Earnings]
+    V --> W[Update Ratings]
+    W --> X[End Flow]
+    
+    O --> C
+    T --> Q
+```
+
+### Authentication Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant Database
+    participant Google
+
+    alt Email/Password Registration
+        User->>Frontend: Enter Registration Details
+        Frontend->>Backend: POST /auth/register
+        Backend->>Backend: Hash Password (bcrypt)
+        Backend->>Database: Save User
+        Database-->>Backend: User Created
+        Backend-->>Frontend: Success Response
+    else Google OAuth (Owners Only)
+        User->>Frontend: Click Google Sign In
+        Frontend->>Google: OAuth Request
+        Google-->>Frontend: Authorization Code
+        Frontend->>Backend: POST /auth/google
+        Backend->>Google: Verify Token
+        Google-->>Backend: User Info
+        Backend->>Database: Create/Update User
+        Database-->>Backend: User Data
+    end
+    
+    Backend->>Backend: Generate JWT Token
+    Backend-->>Frontend: JWT Token + User Data
+    
+    Frontend->>Frontend: Store Token (sessionStorage/localStorage)
+    Frontend->>Frontend: Redirect to Dashboard
+```
+
+### OTP Verification Flow
+
+```mermaid
+stateDiagram-v2
+    [*] --> BookingCreated: Owner Creates Booking
+    BookingCreated --> OTPGenerated: System Generates 4-Digit OTP
+    OTPGenerated --> OTPDisplayed: Show OTP to Owner
+    OTPDisplayed --> OTPShared: Owner Shares OTP with Driver
+    
+    OTPDisplayed --> OTPExpired: 10 Minutes Pass
+    OTPExpired --> [*]: OTP Invalid
+    
+    OTPShared --> DriverAtPickup: Driver Arrives at Location
+    DriverAtPickup --> OTPEntered: Driver Enters OTP
+    OTPEntered --> OTPValidated: Backend Validates OTP
+    
+    OTPValidated --> OTPValid: OTP Matches & Not Expired
+    OTPValidated --> OTPInvalid: OTP Mismatch or Expired
+    
+    OTPValid --> TripStarted: Update Booking Status
+    TripStarted --> TripInProgress: Driver Navigates
+    TripInProgress --> TripCompleted: Driver Completes Trip
+    TripCompleted --> [*]
+    
+    OTPInvalid --> OTPEntered: Retry Entry
+```
+
+### System Architecture
+
+```mermaid
+graph TB
+    subgraph "Client Layer"
+        A[React Frontend<br/>Port 3000]
+        A1[Landing Page]
+        A2[Login/Signup]
+        A3[Owner Dashboard]
+        A4[Driver Dashboard]
+        A --> A1
+        A --> A2
+        A --> A3
+        A --> A4
+    end
+    
+    subgraph "API Layer"
+        B[FastAPI Backend<br/>Port 8000]
+        B1[Auth Routes]
+        B2[Booking Routes]
+        B3[User Routes]
+        B4[Location Routes]
+        B --> B1
+        B --> B2
+        B --> B3
+        B --> B4
+    end
+    
+    subgraph "Business Logic"
+        C1[Authentication Service]
+        C2[Booking Service]
+        C3[Location Service]
+        C4[OTP Service]
+        B1 --> C1
+        B2 --> C2
+        B3 --> C1
+        B4 --> C3
+        B2 --> C4
+    end
+    
+    subgraph "Data Layer"
+        D[(MongoDB<br/>Database)]
+        D1[Users Collection]
+        D2[Bookings Collection]
+        D3[Locations Collection]
+        D --> D1
+        D --> D2
+        D --> D3
+    end
+    
+    subgraph "External Services"
+        E1[OpenStreetMap<br/>Nominatim API]
+        E2[Google OAuth]
+        E3[Leaflet Maps]
+        C3 --> E1
+        C1 --> E2
+        A --> E3
+    end
+    
+    A <-->|HTTP/REST| B
+    C1 --> D1
+    C2 --> D2
+    C3 --> D3
+    C4 --> D2
+```
+
+---
+
 ## 🛠️ Technology Stack
 
 ### Frontend
@@ -147,7 +383,9 @@ DriveU is a full-stack web application designed to revolutionize the way car own
 
 ---
 
-## 📁 Project Structure
+## 🏗️ System Architecture
+
+### Component Structure
 
 ```
 Drive-U/
@@ -163,90 +401,28 @@ Drive-U/
 │       ├── backend/                  # Python FastAPI backend
 │       │   ├── app/
 │       │   │   ├── models/           # Database models
-│       │   │   │   ├── user.py
-│       │   │   │   ├── booking.py
-│       │   │   │   └── location.py
 │       │   │   ├── schemas/          # Pydantic schemas
-│       │   │   │   ├── auth.py
-│       │   │   │   ├── booking.py
-│       │   │   │   └── location.py
 │       │   │   ├── routes/           # API endpoints
-│       │   │   │   ├── auth.py
-│       │   │   │   ├── bookings.py
-│       │   │   │   ├── users.py
-│       │   │   │   └── locations.py
 │       │   │   ├── utils/            # Utility functions
-│       │   │   │   ├── security.py
-│       │   │   │   ├── otp.py
-│       │   │   │   ├── distance.py
-│       │   │   │   └── geocoding_builtin.py
 │       │   │   ├── middleware/       # Middleware
-│       │   │   │   └── auth.py
 │       │   │   ├── config.py         # Configuration
 │       │   │   ├── database.py       # Database connection
 │       │   │   └── main.py           # FastAPI app
-│       │   ├── tests/                # Unit tests
 │       │   ├── requirements.txt      # Python dependencies
-│       │   ├── env.example           # Environment variables template
-│       │   ├── run.py                # Run script
 │       │   └── README.md             # Backend documentation
 │       │
 │       ├── src/                      # React frontend
 │       │   ├── components/
 │       │   │   ├── common/           # Reusable components
-│       │   │   │   ├── Button.jsx
-│       │   │   │   ├── Card.jsx
-│       │   │   │   ├── Input.jsx
-│       │   │   │   ├── Modal.jsx
-│       │   │   │   ├── Navbar.jsx
-│       │   │   │   ├── MapComponent.jsx
-│       │   │   │   ├── SearchDestination.jsx
-│       │   │   │   ├── Badge.jsx
-│       │   │   │   └── Rating.jsx
 │       │   │   ├── owner/            # Owner-specific components
-│       │   │   │   ├── DriverCard.jsx
-│       │   │   │   ├── HourlyPlanSelector.jsx
-│       │   │   │   └── BookingHistory.jsx
 │       │   │   └── driver/           # Driver-specific components
-│       │   │       ├── BookingRequest.jsx
-│       │   │       └── EarningsSummary.jsx
-│       │   ├── pages/
-│       │   │   ├── Landing.jsx       # Landing page
-│       │   │   ├── Login.jsx         # Login/Signup
-│       │   │   ├── OwnerDashboard.jsx
-│       │   │   └── DriverDashboard.jsx
+│       │   ├── pages/                # Page components
 │       │   ├── services/             # API services
-│       │   │   ├── api.js
-│       │   │   ├── authService.js
-│       │   │   ├── bookingService.js
-│       │   │   ├── locationService.js
-│       │   │   └── userService.js
 │       │   ├── styles/               # CSS files
-│       │   │   ├── global.css
-│       │   │   ├── landing.css
-│       │   │   ├── login.css
-│       │   │   ├── dashboard.css
-│       │   │   └── search.css
-│       │   ├── utils/                # Utilities
-│       │   │   ├── helpers.js
-│       │   │   └── mockData.js
-│       │   ├── assets/               # Images and assets
-│       │   │   ├── Drive_u_Logo.png
-│       │   │   └── drive_u_background.png
-│       │   ├── App.jsx               # Main app component
-│       │   └── index.js              # Entry point
-│       │
-│       ├── public/
-│       │   └── index.html
+│       │   └── utils/                # Utilities
 │       │
 │       ├── package.json              # Frontend dependencies
-│       ├── README.md                 # Frontend README
-│       ├── SETUP_GUIDE.md            # Setup instructions
-│       ├── GETTING_STARTED.md        # Quick start guide
-│       ├── PROJECT_STRUCTURE.md      # Structure documentation
-│       ├── PROJECT_ANALYSIS_AND_OVERVIEW.md
-│       ├── BACKEND_INTEGRATION_GUIDE.md
-│       └── LEAFLET_CUSTOM_SEARCH_INTEGRATION.md
+│       └── README.md                 # Frontend README
 │
 ├── Logo.png
 ├── Header.png
@@ -876,7 +1052,7 @@ uvicorn app.main:app --port 8001
 
 For questions, suggestions, or support:
 
-- **Project Repository**: [GitHub Repository URL]
+- **Project Repository**: [GitHub Repository](https://github.com/SairajJadhav08/DriveU---Effortless-Reliable-Personal-Mobility-Access)
 - **Documentation**: See `Documentation/` folder
 - **Issues**: Open an issue on GitHub
 
@@ -889,18 +1065,12 @@ Thank you for using DriveU! We hope this platform helps connect car owners with 
 **Built with ❤️ for seamless driver-owner connections**
 
 ---
-![drive u prop imges_page-0001](https://github.com/user-attachments/assets/7c07e110-4efe-4cb2-93cd-b6ce9a22ae40)
-![drive u prop imges_page-0002](https://github.com/user-attachments/assets/6ca2eaf0-f517-44f4-a0e7-1a3857828003)
-![drive u prop imges_page-0003](https://github.com/user-attachments/assets/b66259a4-f722-4eb6-a72b-e742b8561754)
-![drive u prop imges_page-0004](https://github.com/user-attachments/assets/4390e834-f335-4d84-a534-25be618ca897)
-![drive u prop imges_page-0005](https://github.com/user-attachments/assets/89134a63-d699-4c04-9352-8e488371d2f8)
-![drive u prop imges_page-0006](https://github.com/user-attachments/assets/90ff3555-1f66-4486-a0c6-20073dc9417d)
-![drive u prop imges_page-0007](https://github.com/user-attachments/assets/e2743f05-5fe8-4cd3-89e0-6232b13b04d8)
-![drive u prop imges_page-0008](https://github.com/user-attachments/assets/526b813d-19f7-4dcc-afe0-1da6ab12301a)
-![drive u prop imges_page-0009](https://github.com/user-attachments/assets/cce6714c-c5e5-4e08-bf45-5c869a521a4c)
-![drive u prop imges_page-0010](https://github.com/user-attachments/assets/9a34fec8-30e2-4484-bac8-db7ff0c162d0)
-![drive u prop imges_page-0011](https://github.com/user-attachments/assets/256577c8-b5ca-4d6e-95ad-3e26f5ae10b7)
 
-*Last Updated: 2025*
+<div align="center">
+
+![DriveU Platform](https://github.com/user-attachments/assets/7c07e110-4efe-4cb2-93cd-b6ce9a22ae40)
+
+*Last Updated: 2025*  
 *Version: 1.0.0*
 
+</div>
